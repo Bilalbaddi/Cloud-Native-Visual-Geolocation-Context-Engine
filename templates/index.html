@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ReelTrip - AI Location Detector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-indigo-950 to-indigo-900 text-white p-6 font-sans min-h-screen">
+  <div class="max-w-5xl mx-auto space-y-8 animate-fadeIn">
+    
+    <div class="text-center space-y-2">
+      <h1 class="text-4xl font-extrabold text-rose-400 tracking-tight">🌍 ReelTrip AI</h1>
+      <p class="text-indigo-200">Upload a travel photo to identify the location and get details.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="flex flex-col items-center gap-4 bg-indigo-900/50 p-6 rounded-xl border border-indigo-800">
+      <input type="file" name="image" accept="image/*" required class="block w-full text-sm text-indigo-200
+        file:mr-4 file:py-2 file:px-4
+        file:rounded-full file:border-0
+        file:text-sm file:font-semibold
+        file:bg-rose-500 file:text-white
+        hover:file:bg-rose-600 cursor-pointer
+      ">
+      <button type="submit" class="bg-rose-500 hover:bg-rose-600 px-8 py-2 rounded-lg text-white font-bold shadow-md transition transform hover:scale-105">
+        📍 Detect Location
+      </button>
+    </form>
+
+    {% if result_img_data %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        
+        <div class="rounded-xl overflow-hidden shadow-2xl border-4 border-indigo-800">
+          <img src="data:image/jpeg;base64,{{ result_img_data }}" alt="Detected Location" class="w-full object-cover">
+        </div>
+
+        <div class="space-y-6">
+          
+          <div class="bg-indigo-900 p-6 rounded-xl shadow-lg border border-indigo-700">
+            <h2 class="text-2xl font-bold text-rose-300 mb-4 flex items-center gap-2">
+              🗺️ Travel Insights
+            </h2>
+
+            <div class="space-y-3 text-sm md:text-base">
+              {% for line in place_info.splitlines() %}
+                
+                {% if "**Official Name**" in line %}
+                  <div class="p-2 bg-indigo-950 rounded border-l-4 border-rose-500">
+                    <span class="text-rose-400 font-bold">📍 Place:</span> 
+                    <span class="text-white">{{ line.split(':', 1)[-1].strip() }}</span>
+                  </div>
+
+                {% elif "**City/Region**" in line %}
+                  <p><span class="text-rose-400 font-semibold">🏙️ Region:</span> {{ line.split(':', 1)[-1].strip() }}</p>
+
+                {% elif "**Country**" in line %}
+                  <p><span class="text-rose-400 font-semibold">🏳️ Country:</span> {{ line.split(':', 1)[-1].strip() }}</p>
+
+                {% elif "**Primary Vibe**" in line %}
+                  <p><span class="text-rose-400 font-semibold">✨ Vibe:</span> {{ line.split(':', 1)[-1].strip() }}</p>
+
+                {% elif "**Best Time to Visit**" in line %}
+                  <p><span class="text-rose-400 font-semibold">⏳ Best Time:</span> {{ line.split(':', 1)[-1].strip() }}</p>
+
+                {% elif "**Estimated Entry Fee**" in line %}
+                  <p><span class="text-rose-400 font-semibold">🎟️ Entry Cost:</span> {{ line.split(':', 1)[-1].strip() }}</p>
+
+                {% elif "**Famous For**" in line %}
+                  <div class="mt-2 pt-2 border-t border-indigo-800">
+                    <p class="text-rose-400 font-semibold mb-1">⭐ Famous For:</p>
+                    <p class="text-indigo-100 italic">"{{ line.split(':', 1)[-1].strip() }}"</p>
+                  </div>
+
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="bg-indigo-900 p-6 rounded-xl shadow-lg border border-indigo-700">
+            <h3 class="text-lg font-bold text-white mb-3">💬 Ask a Local Guide</h3>
+            
+            <form method="POST" class="space-y-3">
+              <input type="hidden" name="place_name" value="{{ place_name }}">
+              <input type="hidden" name="place_info" value="{{ place_info }}">
+              <input type="hidden" name="result_img_data" value="{{ result_img_data }}">
+
+              <div class="flex gap-2">
+                <input type="text" name="question" placeholder="e.g. Is it safe at night? How do I get there?" required 
+                  class="flex-1 p-3 bg-indigo-950 border border-indigo-700 rounded-lg text-white focus:outline-none focus:border-rose-500 transition">
+                
+                <button type="submit" class="bg-rose-600 hover:bg-rose-700 px-4 rounded-lg font-bold text-white transition">
+                  Ask
+                </button>
+              </div>
+            </form>
+
+            {% if answer %}
+              <div class="mt-4 p-4 bg-indigo-950 rounded-lg border border-rose-900/50 animate-pulse-once">
+                <strong class="text-rose-400 block mb-1">💡 Guide says:</strong>
+                <p class="text-indigo-100 leading-relaxed">{{ answer }}</p>
+              </div>
+            {% endif %}
+
+          </div>
+
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</body>
+</html>
